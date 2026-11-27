@@ -28,7 +28,7 @@ export interface OrdersAdminQuery {
   dateTo?: string;
   minAmount?: number;
   maxAmount?: number;
-  paymentMethodType?: 'credit_card' | 'debit_card';
+  paymentMethodType?: 'credit_card' | 'debit_card' | 'prepaid_card';
 }
 
 export interface OrdersStats {
@@ -155,7 +155,7 @@ export interface SalesReportFilters {
   orderStatus?: OrderStatus;
   paymentStatus?: PaymentStatus;
   deliveryMethod?: DeliveryMethod;
-  paymentMethodType?: 'credit_card' | 'debit_card';
+  paymentMethodType?: 'credit_card' | 'debit_card' | 'prepaid_card';
   buyer?: string;
 }
 

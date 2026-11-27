@@ -7,7 +7,7 @@ const SDK_SCRIPT_SRC = 'https://sdk.mercadopago.com/js/v2';
 export interface PaymentBrickSettings {
   initialization: { amount: number; payer?: { email?: string } };
   customization: {
-    paymentMethods: { creditCard: 'all'; debitCard: 'all' };
+    paymentMethods: { creditCard: 'all'; debitCard: 'all'; prepaidCard: 'all' };
   };
   callbacks: {
     onReady?: () => void;

@@ -27,6 +27,7 @@ const PAYMENT_METHOD_OPTIONS: readonly { id: TransactionPaymentMethodType | 'tod
   { id: 'todos', label: 'Todos' },
   { id: 'credit_card', label: 'Tarjeta de crédito' },
   { id: 'debit_card', label: 'Tarjeta de débito' },
+  { id: 'prepaid_card', label: 'Tarjeta prepaga' },
 ];
 
 /**
@@ -139,6 +140,7 @@ export default class AdminTransactions {
   protected paymentMethodLabel(type: TransactionPaymentMethodType | null): string {
     if (type === 'credit_card') return 'Tarjeta de crédito';
     if (type === 'debit_card') return 'Tarjeta de débito';
+    if (type === 'prepaid_card') return 'Tarjeta prepaga';
     return '—';
   }
 

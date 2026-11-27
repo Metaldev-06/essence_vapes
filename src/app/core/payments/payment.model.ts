@@ -4,7 +4,7 @@ export interface ProcessPaymentInput {
   orderId: string;
   token: string;
   paymentMethodId: string;
-  paymentMethodType: 'credit_card' | 'debit_card';
+  paymentMethodType: 'credit_card' | 'debit_card' | 'prepaid_card';
   issuerId?: string;
   installments: number;
   payer: { email?: string; identification?: { type: string; number: string } };

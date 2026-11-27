@@ -102,6 +102,7 @@
       <option value="todos" [selected]="paymentMethodType() === 'todos'">Cualquier medio de pago</option>
       <option value="credit_card" [selected]="paymentMethodType() === 'credit_card'">Tarjeta de crédito</option>
       <option value="debit_card" [selected]="paymentMethodType() === 'debit_card'">Tarjeta de débito</option>
+      <option value="prepaid_card" [selected]="paymentMethodType() === 'prepaid_card'">Tarjeta prepaga</option>
     </select>
     <button type="button" class="btn btn-sm btn-ghost" (click)="clearFilters()">Limpiar filtros</button>
   </div>

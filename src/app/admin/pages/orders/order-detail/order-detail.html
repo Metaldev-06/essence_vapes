@@ -213,7 +213,12 @@
                   <td>{{ attempt.createdAt | date: 'dd/MM/yyyy HH:mm' }}</td>
                   <td>
                     @if (attempt.paymentMethodType) {
-                      {{ attempt.paymentMethodType === 'credit_card' ? 'Tarjeta de crédito' : 'Tarjeta de débito' }}
+                      @switch (attempt.paymentMethodType) {
+                        @case ('credit_card') { Tarjeta de crédito }
+                        @case ('debit_card') { Tarjeta de débito }
+                        @case ('prepaid_card') { Tarjeta prepaga }
+                        @default { {{ attempt.paymentMethodType }} }
+                      }
                       @if (attempt.paymentMethodId) {
                         ({{ attempt.paymentMethodId }})
                       }

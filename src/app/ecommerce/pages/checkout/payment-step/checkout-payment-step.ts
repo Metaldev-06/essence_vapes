@@ -55,8 +55,11 @@ export default class CheckoutPaymentStep implements OnInit, OnDestroy {
         initialization: { amount: order.totalValue, payer: { email: order.buyerEmail } },
         // Alcance de esta integración: solo tarjetas (ver backend `ProcessPaymentDto`) - omitir
         // `ticket`/`mercadoPago`/`bankTransfer` del objeto los excluye del Brick (ver docs
-        // "Administrar medios de pago").
-        customization: { paymentMethods: { creditCard: 'all', debitCard: 'all' } },
+        // "Administrar medios de pago"). `prepaidCard` es un tipo aparte: sin él, las prepagas
+        // (Ualá, Brubank, Naranja X, Lemon...) fallan con `payment_method_not_in_allowed_types`.
+        customization: {
+          paymentMethods: { creditCard: 'all', debitCard: 'all', prepaidCard: 'all' },
+        },
         callbacks: {
           onReady: () => this.loadingBrick.set(false),
           onError: (error) => {
@@ -91,7 +94,11 @@ export default class CheckoutPaymentStep implements OnInit, OnDestroy {
       payer?: { email?: string; identification?: { type: string; number: string } };
     },
   ): Promise<void> {
-    if (selectedPaymentMethod !== 'credit_card' && selectedPaymentMethod !== 'debit_card') {
+    if (
+      selectedPaymentMethod !== 'credit_card' &&
+      selectedPaymentMethod !== 'debit_card' &&
+      selectedPaymentMethod !== 'prepaid_card'
+    ) {
       this.brickError.set('Ese medio de pago todavía no está disponible - elegí tarjeta.');
       throw new Error('unsupported payment method');
     }

@@ -28,7 +28,7 @@ export interface OrdersAdminQuery {
   dateTo?: string;
   minAmount?: number;
   maxAmount?: number;
-  paymentMethodType?: 'credit_card' | 'debit_card' | 'prepaid_card';
+  paymentMethodType?: 'credit_card' | 'debit_card' | 'prepaid_card' | 'account_money' | 'digital_currency';
 }
 
 export interface OrdersStats {
@@ -67,6 +67,8 @@ export interface OrderReconciliationReport {
   reason?: string;
   checkedAt: string;
   mpOrderId?: string;
+  /** Solo en pagos desde la cuenta de Mercado Pago (no tienen order de MP). */
+  mpPaymentId?: string;
   internalPaymentStatus?: PaymentStatus;
   mpPaymentStatus?: PaymentStatus;
   internalAmountValue?: number;
@@ -155,7 +157,7 @@ export interface SalesReportFilters {
   orderStatus?: OrderStatus;
   paymentStatus?: PaymentStatus;
   deliveryMethod?: DeliveryMethod;
-  paymentMethodType?: 'credit_card' | 'debit_card' | 'prepaid_card';
+  paymentMethodType?: 'credit_card' | 'debit_card' | 'prepaid_card' | 'account_money' | 'digital_currency';
   buyer?: string;
 }
 

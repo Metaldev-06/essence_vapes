@@ -5,12 +5,16 @@ import { environment } from '../../../../../environments/environment';
 import {
   MercadoPagoSdkService,
   type PaymentBrickController,
+  type PaymentBrickFormData,
 } from '../../../../core/payments/mercadopago-sdk.service';
 import { PaymentsService } from '../../../../core/payments/payments.service';
 import { OrdersService } from '../../../../core/orders/orders.service';
 import { CheckoutService } from '../checkout.service';
 
 const BRICK_CONTAINER_ID = 'checkout-payment-brick-container';
+
+/** Valores de `selectedPaymentMethod` de la opción "Cuenta de Mercado Pago" del Brick. */
+const WALLET_PAYMENT_METHODS = new Set(['wallet_purchase', 'onboarding_credits']);
 
 /** Paso 3/4 - Payment Brick. La orden ya existe (creada en el paso "resumen") y ya reservó el
  *  stock; este paso solo intenta cobrarla, con reintento seguro si Mercado Pago la rechaza. */
@@ -50,15 +54,30 @@ export default class CheckoutPaymentStep implements OnInit, OnDestroy {
     }
 
     try {
-      const mp = await this.mercadoPagoSdk.createInstance(environment.mercadoPagoPublicKey);
+      // En paralelo con la carga del SDK. Si la preferencia falla, el Brick se muestra igual,
+      // solo con tarjetas - nunca se bloquea el pago con tarjeta por esto.
+      const [mp, preferenceId] = await Promise.all([
+        this.mercadoPagoSdk.createInstance(environment.mercadoPagoPublicKey),
+        this.paymentsService.createWalletPreference(order.id),
+      ]);
       this.brickController = await mp.bricks().create('payment', BRICK_CONTAINER_ID, {
-        initialization: { amount: order.totalValue, payer: { email: order.buyerEmail } },
-        // Alcance de esta integración: solo tarjetas (ver backend `ProcessPaymentDto`) - omitir
-        // `ticket`/`mercadoPago`/`bankTransfer` del objeto los excluye del Brick (ver docs
-        // "Administrar medios de pago"). `prepaidCard` es un tipo aparte: sin él, las prepagas
-        // (Ualá, Brubank, Naranja X, Lemon...) fallan con `payment_method_not_in_allowed_types`.
+        initialization: {
+          amount: order.totalValue,
+          payer: { email: order.buyerEmail },
+          ...(preferenceId ? { preferenceId } : {}),
+        },
+        // Tarjetas (procesadas por el backend vía Orders API) + "Cuenta de Mercado Pago" (dinero
+        // en cuenta y Cuotas sin Tarjeta, procesada por MP con la preferencia). Omitir `ticket`/
+        // `bankTransfer` los excluye del Brick (docs "Administrar medios de pago").
+        // `prepaidCard` es un tipo aparte: sin él, las prepagas (Ualá, Brubank, Naranja X,
+        // Lemon...) fallan con `payment_method_not_in_allowed_types`.
         customization: {
-          paymentMethods: { creditCard: 'all', debitCard: 'all', prepaidCard: 'all' },
+          paymentMethods: {
+            creditCard: 'all',
+            debitCard: 'all',
+            prepaidCard: 'all',
+            ...(preferenceId ? { mercadoPago: 'all' as const } : {}),
+          },
         },
         callbacks: {
           onReady: () => this.loadingBrick.set(false),
@@ -86,18 +105,18 @@ export default class CheckoutPaymentStep implements OnInit, OnDestroy {
   private async submitPayment(
     orderId: string,
     selectedPaymentMethod: string,
-    formData: {
-      token: string;
-      payment_method_id: string;
-      issuer_id?: string;
-      installments: number;
-      payer?: { email?: string; identification?: { type: string; number: string } };
-    },
+    formData: PaymentBrickFormData | undefined,
   ): Promise<void> {
+    // "Cuenta de Mercado Pago": no hay nada que mandar al backend - resolver deja que el Brick
+    // redirija al comprador a Mercado Pago con la preferencia (docs "Cuenta de Mercado Pago y
+    // Cuotas sin Tarjeta"). El resultado se confirma al volver, en /checkout/resultado.
+    if (WALLET_PAYMENT_METHODS.has(selectedPaymentMethod)) return;
+
     if (
-      selectedPaymentMethod !== 'credit_card' &&
-      selectedPaymentMethod !== 'debit_card' &&
-      selectedPaymentMethod !== 'prepaid_card'
+      !formData ||
+      (selectedPaymentMethod !== 'credit_card' &&
+        selectedPaymentMethod !== 'debit_card' &&
+        selectedPaymentMethod !== 'prepaid_card')
     ) {
       this.brickError.set('Ese medio de pago todavía no está disponible - elegí tarjeta.');
       throw new Error('unsupported payment method');

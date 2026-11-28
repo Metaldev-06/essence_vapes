@@ -35,6 +35,34 @@ export class PaymentsService {
     }
   }
 
+  /** Preferencia para la opción "Cuenta de Mercado Pago" del Brick. `null` si no se pudo crear:
+   *  el paso de pago sigue funcionando igual, solo con tarjetas. */
+  async createWalletPreference(orderId: string): Promise<string | null> {
+    try {
+      const { preferenceId } = await firstValueFrom(
+        this.http.post<{ preferenceId: string }>(`${this.baseUrl}/wallet/preference`, { orderId }),
+      );
+      return preferenceId || null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Vuelta desde Mercado Pago: el backend consulta el pago real (nunca se confía en la URL). */
+  async confirmWalletPayment(orderId: string, paymentId: string): Promise<ProcessPaymentResult> {
+    try {
+      const response = await firstValueFrom(
+        this.http.post<ProcessPaymentResponse>(`${this.baseUrl}/wallet/confirm`, {
+          orderId,
+          paymentId,
+        }),
+      );
+      return { success: true, response };
+    } catch (error) {
+      return { success: false, message: this.extractErrorMessage(error) };
+    }
+  }
+
   private extractErrorMessage(error: unknown): string {
     if (error instanceof HttpErrorResponse) {
       const body = error.error as { message?: string | string[] } | null;

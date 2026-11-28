@@ -217,6 +217,8 @@
                         @case ('credit_card') { Tarjeta de crédito }
                         @case ('debit_card') { Tarjeta de débito }
                         @case ('prepaid_card') { Tarjeta prepaga }
+                        @case ('account_money') { Dinero en cuenta MP }
+                        @case ('digital_currency') { Cuotas sin Tarjeta (MP) }
                         @default { {{ attempt.paymentMethodType }} }
                       }
                       @if (attempt.paymentMethodId) {

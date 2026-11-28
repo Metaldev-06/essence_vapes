@@ -5,15 +5,24 @@ const SDK_SCRIPT_SRC = 'https://sdk.mercadopago.com/js/v2';
 /** Settings mínimos del Payment Brick que esta integración usa - ver
  *  `checkout-brick-step/checkout-brick-step.ts` para el resto del flujo. */
 export interface PaymentBrickSettings {
-  initialization: { amount: number; payer?: { email?: string } };
+  /** `preferenceId` habilita la opción "Cuenta de Mercado Pago" (`mercadoPago` abajo) - ese
+   *  pago lo procesa Mercado Pago con el importe de la preferencia, no con `amount`. */
+  initialization: { amount: number; preferenceId?: string; payer?: { email?: string } };
   customization: {
-    paymentMethods: { creditCard: 'all'; debitCard: 'all'; prepaidCard: 'all' };
+    paymentMethods: {
+      creditCard: 'all';
+      debitCard: 'all';
+      prepaidCard: 'all';
+      mercadoPago?: 'all';
+    };
   };
   callbacks: {
     onReady?: () => void;
+    /** Con "Cuenta de Mercado Pago" (`wallet_purchase`/`onboarding_credits`) no hay `formData`:
+     *  el Brick redirige solo al comprador a Mercado Pago con la preferencia. */
     onSubmit: (data: {
       selectedPaymentMethod: string;
-      formData: PaymentBrickFormData;
+      formData?: PaymentBrickFormData;
     }) => Promise<void>;
     onError?: (error: unknown) => void;
   };

@@ -8,7 +8,7 @@ import type { PaymentStatus } from '../../core/orders/order.model';
 
 const ADMIN_CONTEXT = new HttpContext().set(IS_ADMIN_REQUEST, true);
 
-export type TransactionPaymentMethodType = 'credit_card' | 'debit_card' | 'prepaid_card';
+export type TransactionPaymentMethodType = 'credit_card' | 'debit_card' | 'prepaid_card' | 'account_money' | 'digital_currency';
 
 export interface TransactionRecord {
   id: string;

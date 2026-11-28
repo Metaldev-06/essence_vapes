@@ -1,36 +1,60 @@
-@if (result) {
+@if (loading()) {
+  <div class="checkout-result" role="status" aria-live="polite">
+    <h1 class="section-title">Confirmando tu pago…</h1>
+    <p class="checkout-step-subtitle">Estamos consultando el estado de tu pago en Mercado Pago.</p>
+  </div>
+} @else if (result() || abandoned() || confirmError()) {
   <div class="checkout-result" [class]="'checkout-result-' + kind()">
-    @switch (kind()) {
-      @case ('approved') {
-        <span class="checkout-result-icon">✓</span>
-        <h1 class="section-title">¡Pago aprobado!</h1>
-        <p class="checkout-step-subtitle">
-          Tu compra se confirmó. Te mandamos un email con el detalle de tu pedido.
-        </p>
-      }
-      @case ('pending') {
-        <span class="checkout-result-icon">⏳</span>
-        <h1 class="section-title">Pago en revisión</h1>
-        <p class="checkout-step-subtitle">
-          Estamos esperando la confirmación de Mercado Pago. Te vamos a avisar por email en
-          cuanto se resuelva - no hace falta que hagas nada más.
-        </p>
-      }
-      @case ('rejected') {
-        <span class="checkout-result-icon">✕</span>
-        <h1 class="section-title">No pudimos procesar el pago</h1>
-        <p class="checkout-step-subtitle">
-          @if (rejectionReason()) {
-            {{ rejectionReason() }}
-          }
-          Tu pedido sigue reservado, podés intentar de nuevo con otro medio de pago.
-        </p>
-      }
-      @default {
-        <h1 class="section-title">Estado del pago</h1>
-        <p class="checkout-step-subtitle">
-          Vas a poder ver el estado actualizado de tu pedido en "Mis compras".
-        </p>
+    @if (confirmError()) {
+      <h1 class="section-title">Estado del pago</h1>
+      <p class="checkout-step-subtitle" role="alert">
+        No pudimos confirmar tu pago en este momento ({{ confirmError() }}). Si pagaste, no
+        hace falta que hagas nada: te vamos a avisar por email apenas Mercado Pago lo confirme.
+      </p>
+    } @else {
+      @switch (kind()) {
+        @case ('approved') {
+          <span class="checkout-result-icon">✓</span>
+          <h1 class="section-title">¡Pago aprobado!</h1>
+          <p class="checkout-step-subtitle">
+            Tu compra se confirmó. Te mandamos un email con el detalle de tu pedido.
+          </p>
+        }
+        @case ('pending') {
+          <span class="checkout-result-icon">⏳</span>
+          <h1 class="section-title">Pago en revisión</h1>
+          <p class="checkout-step-subtitle">
+            Estamos esperando la confirmación de Mercado Pago. Te vamos a avisar por email en
+            cuanto se resuelva - no hace falta que hagas nada más.
+          </p>
+        }
+        @case ('rejected') {
+          <span class="checkout-result-icon">✕</span>
+          <h1 class="section-title">No pudimos procesar el pago</h1>
+          <p class="checkout-step-subtitle">
+            @if (rejectionReason()) {
+              {{ rejectionReason() }}
+            }
+            Tu pedido sigue reservado, podés intentar de nuevo con otro medio de pago.
+          </p>
+        }
+        @case ('abandoned') {
+          <h1 class="section-title">No completaste el pago</h1>
+          <p class="checkout-step-subtitle">
+            @if (order()?.status === 'pending_payment') {
+              Tu pedido sigue reservado por unos minutos. Podés volver a intentarlo con tu cuenta
+              de Mercado Pago o con tarjeta.
+            } @else {
+              Vas a poder ver el estado actualizado de tu pedido en "Mis compras".
+            }
+          </p>
+        }
+        @default {
+          <h1 class="section-title">Estado del pago</h1>
+          <p class="checkout-step-subtitle">
+            Vas a poder ver el estado actualizado de tu pedido en "Mis compras".
+          </p>
+        }
       }
     }
 
@@ -38,8 +62,8 @@
       @if (canRetry()) {
         <button type="button" class="btn btn-primary" (click)="retry()">Reintentar pago</button>
       }
-      @if (order) {
-        <a [routerLink]="'/cuenta/pedidos/' + order.id" class="btn btn-ghost">Ver mi pedido</a>
+      @if (order(); as currentOrder) {
+        <a [routerLink]="'/cuenta/pedidos/' + currentOrder.id" class="btn btn-ghost">Ver mi pedido</a>
       } @else {
         <a [routerLink]="'/cuenta/pedidos'" class="btn btn-ghost">Ver mis pedidos</a>
       }

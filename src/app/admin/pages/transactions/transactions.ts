@@ -28,6 +28,8 @@ const PAYMENT_METHOD_OPTIONS: readonly { id: TransactionPaymentMethodType | 'tod
   { id: 'credit_card', label: 'Tarjeta de crédito' },
   { id: 'debit_card', label: 'Tarjeta de débito' },
   { id: 'prepaid_card', label: 'Tarjeta prepaga' },
+  { id: 'account_money', label: 'Dinero en cuenta MP' },
+  { id: 'digital_currency', label: 'Cuotas sin Tarjeta (MP)' },
 ];
 
 /**
@@ -141,6 +143,8 @@ export default class AdminTransactions {
     if (type === 'credit_card') return 'Tarjeta de crédito';
     if (type === 'debit_card') return 'Tarjeta de débito';
     if (type === 'prepaid_card') return 'Tarjeta prepaga';
+    if (type === 'account_money') return 'Dinero en cuenta MP';
+    if (type === 'digital_currency') return 'Cuotas sin Tarjeta (MP)';
     return '—';
   }
 

@@ -103,6 +103,8 @@
       <option value="credit_card" [selected]="paymentMethodType() === 'credit_card'">Tarjeta de crédito</option>
       <option value="debit_card" [selected]="paymentMethodType() === 'debit_card'">Tarjeta de débito</option>
       <option value="prepaid_card" [selected]="paymentMethodType() === 'prepaid_card'">Tarjeta prepaga</option>
+      <option value="account_money" [selected]="paymentMethodType() === 'account_money'">Dinero en cuenta MP</option>
+      <option value="digital_currency" [selected]="paymentMethodType() === 'digital_currency'">Cuotas sin Tarjeta (MP)</option>
     </select>
     <button type="button" class="btn btn-sm btn-ghost" (click)="clearFilters()">Limpiar filtros</button>
   </div>

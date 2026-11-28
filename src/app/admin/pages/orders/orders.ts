@@ -89,7 +89,7 @@ export default class AdminOrders {
   protected readonly dateTo = signal('');
   protected readonly minAmount = signal('');
   protected readonly maxAmount = signal('');
-  protected readonly paymentMethodType = signal<'credit_card' | 'debit_card' | 'prepaid_card' | 'todos'>('todos');
+  protected readonly paymentMethodType = signal<'credit_card' | 'debit_card' | 'prepaid_card' | 'account_money' | 'digital_currency' | 'todos'>('todos');
   protected readonly offset = signal(0);
   private readonly debouncedSearch = debounced(this.search, 300);
 
@@ -203,7 +203,7 @@ export default class AdminOrders {
 
   protected onPaymentMethodTypeChange(event: Event): void {
     this.paymentMethodType.set(
-      (event.target as HTMLSelectElement).value as 'credit_card' | 'debit_card' | 'prepaid_card' | 'todos',
+      (event.target as HTMLSelectElement).value as 'credit_card' | 'debit_card' | 'prepaid_card' | 'account_money' | 'digital_currency' | 'todos',
     );
   }
 
@@ -238,7 +238,7 @@ export default class AdminOrders {
     dateTo: string,
     minAmount: string,
     maxAmount: string,
-    paymentMethodType: 'credit_card' | 'debit_card' | 'prepaid_card' | 'todos',
+    paymentMethodType: 'credit_card' | 'debit_card' | 'prepaid_card' | 'account_money' | 'digital_currency' | 'todos',
     offset: number,
   ): Promise<void> {
     this.isLoading.set(true);
